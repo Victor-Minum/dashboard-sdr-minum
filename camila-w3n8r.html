@@ -11,10 +11,10 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:Calibri,'Segoe UI',Arial,sans-serif;}
 body{background:var(--dark);min-height:100vh;color:#fff;}
 .wrap{max-width:1100px;margin:0 auto;padding:28px 20px 60px;}
-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:6px;}
+header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:6px;}
 .logo{font-size:26px;font-weight:bold;color:var(--mint);letter-spacing:.5px;}
 .logo span{color:#fff;font-weight:normal;}
-.sels{display:flex;gap:10px;}
+.sels{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end;}
 h1{font-size:30px;margin:14px 0 2px;}
 h1 em{color:var(--mint);font-style:normal;}
 .sub{color:#9dc4b8;font-size:14px;margin-bottom:22px;}
@@ -42,8 +42,19 @@ canvas{max-height:300px;}
 .chart-wrap{background:#fff;border-radius:12px;padding:14px;margin-top:12px;}
 footer{color:#6f978a;font-size:12px;text-align:center;margin-top:10px;}
 
-/* ===== NOVA SECAO: ligacoes e atividades ===== */
+/* ===== seletor de periodo (topo, sobre fundo escuro) ===== */
+.dtbox{display:flex;align-items:center;gap:7px;background:var(--med);border:1px solid var(--mint);border-radius:8px;padding:5px 10px;}
+.dtbox span{font-size:13px;color:#cfe8df;}
+.dtbox input{background:var(--dark);color:#fff;border:1px solid #1d6b55;border-radius:6px;padding:5px 7px;font-size:14px;font-family:inherit;cursor:pointer;}
+/* ===== seletor de periodo (dentro das secoes claras) ===== */
+.dtbox.claro{background:#fff;border:1px solid #C5E8DF;}
+.dtbox.claro span{color:var(--sub);}
+.dtbox.claro input{background:#fff;color:var(--txt);border:1px solid #C5E8DF;}
+.avisoper{grid-column:1/-1;background:#fff;border-radius:12px;padding:14px 16px;}
+
+/* ===== secao: ligacoes e atividades ===== */
 .ligbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;}
+.ligctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
 .chips{display:flex;gap:6px;background:#fff;border-radius:10px;padding:4px;}
 .chips button{border:0;background:transparent;color:var(--sub);font-size:13px;font-weight:bold;
   padding:7px 13px;border-radius:8px;cursor:pointer;font-family:inherit;transition:.15s;}
@@ -67,8 +78,13 @@ footer{color:#6f978a;font-size:12px;text-align:center;margin-top:10px;}
 <header>
   <div class="logo">minum<span> · pré-vendas</span></div>
   <div class="sels">
-    <select id="selSdr" style="display:none;"></select>
-    <select id="selMes"></select>
+    <select class="sdr" id="selSdrTop" style="display:none;"></select>
+    <select class="per" id="selPerTop"></select>
+    <span class="dtbox" id="dtBoxTop" style="display:none;">
+      <input type="date" class="dt" data-role="ini" id="dtIniTop">
+      <span>até</span>
+      <input type="date" class="dt" data-role="fim" id="dtFimTop">
+    </span>
   </div>
 </header>
 <h1 id="titulo"></h1>
@@ -83,6 +99,7 @@ footer{color:#6f978a;font-size:12px;text-align:center;margin-top:10px;}
 
 <div class="section">
   <h2>Histórico</h2>
+  <div class="small" style="margin:-8px 0 12px;">Série completa, do início até hoje — não acompanha o período escolhido.</div>
   <div class="grid" id="totais"></div>
   <div class="chart-wrap"><canvas id="chartRM"></canvas></div>
 </div>
@@ -91,11 +108,19 @@ footer{color:#6f978a;font-size:12px;text-align:center;margin-top:10px;}
   <h2>Ligações e atividades</h2>
 
   <div class="ligbar">
-    <div class="chips" id="ligGran">
-      <button data-g="mes" class="on">Mês</button>
-      <button data-g="ano">Ano</button>
+    <div class="ligctrl">
+      <select class="sdr selp" id="selSdrBot" style="display:none;"></select>
+      <select class="per selp" id="selPerBot"></select>
+      <span class="dtbox claro" id="dtBoxBot" style="display:none;">
+        <input type="date" class="dt" data-role="ini" id="dtIniBot">
+        <span>até</span>
+        <input type="date" class="dt" data-role="fim" id="dtFimBot">
+      </span>
     </div>
-    <select class="selp" id="ligPeriodo"></select>
+    <div class="chips" id="ligGran">
+      <button data-g="dia" class="on">Por dia</button>
+      <button data-g="mes">Por mês</button>
+    </div>
   </div>
 
   <div class="tiles" id="ligTiles"></div>
@@ -117,20 +142,107 @@ footer{color:#6f978a;font-size:12px;text-align:center;margin-top:10px;}
 <footer id="rodape"></footer>
 </div>
 <script>
-const D = {"titulo": "Camila", "mes_atual": "2026-12", "gerado_em": "16/12/2026 09:30", "padrao": "camila", "ligacoes_ate": "15/12/2026", "vistas": [{"id": "camila", "nome": "Camila", "is_geral": false, "serie": [{"mes": "2026-03", "label": "mar/2026", "leads": 2, "reunioes": 0, "assinados": 0, "validados": 0, "atividades": 0, "taxa": 0.0, "ticket": null, "fator": null, "valor_assinado": 0.0, "valor_validado": 0.0, "bonus_reunioes": 0, "bonus_fechamentos": 0, "bonus": 0.0}, {"mes": "2026-04", "label": "abr/2026", "leads": 2, "reunioes": 0, "assinados": 0, "validados": 0, "atividades": 0, "taxa": 0.0, "ticket": null, "fator": null, "valor_assinado": 0.0, "valor_validado": 0.0, "bonus_reunioes": 0, "bonus_fechamentos": 0, "bonus": 0.0}, {"mes": "2026-05", "label": "mai/2026", "leads": 1, "reunioes": 0, "assinados": 0, "validados": 0, "atividades": 0, "taxa": 0.0, "ticket": null, "fator": null, "valor_assinado": 0.0, "valor_validado": 0.0, "bonus_reunioes": 0, "bonus_fechamentos": 0, "bonus": 0.0}, {"mes": "2026-06", "label": "jun/2026", "leads": 0, "reunioes": 0, "assinados": 0, "validados": 0, "atividades": 0, "taxa": null, "ticket": null, "fator": null, "valor_assinado": 0.0, "valor_validado": 0.0, "bonus_reunioes": 0, "bonus_fechamentos": 0, "bonus": 0.0}, {"mes": "2026-07", "label": "jul/2026", "leads": 117, "reunioes": 11, "assinados": 1, "validados": 1, "atividades": 520, "taxa": 9.4, "ticket": 7324.55, "fator": 1.25, "valor_assinado": 5472.01, "valor_validado": 5472.01, "bonus_reunioes": 250, "bonus_fechamentos": 0, "bonus": 312.5}, {"mes": "2026-08", "label": "ago/2026", "leads": 153, "reunioes": 20, "assinados": 2, "validados": 1, "atividades": 448, "taxa": 13.1, "ticket": 5866.46, "fator": 1.25, "valor_assinado": 16833.94, "valor_validado": 13548.59, "bonus_reunioes": 750, "bonus_fechamentos": 0, "bonus": 937.5}, {"mes": "2026-09", "label": "set/2026", "leads": 141, "reunioes": 30, "assinados": 6, "validados": 5, "atividades": 530, "taxa": 21.3, "ticket": 5442.32, "fator": 1.25, "valor_assinado": 59805.54, "valor_validado": 53574.76, "bonus_reunioes": 1500, "bonus_fechamentos": 150, "bonus": 2062.5}, {"mes": "2026-10", "label": "out/2026", "leads": 195, "reunioes": 21, "assinados": 1, "validados": 3, "atividades": 559, "taxa": 10.8, "ticket": 8002.01, "fator": 1.25, "valor_assinado": 16190.35, "valor_validado": 25706.48, "bonus_reunioes": 750, "bonus_fechamentos": 150, "bonus": 1125.0}, {"mes": "2026-11", "label": "nov/2026", "leads": 246, "reunioes": 20, "assinados": 2, "validados": 1, "atividades": 585, "taxa": 8.1, "ticket": 5787.92, "fator": 1.25, "valor_assinado": 10099.66, "valor_validado": 7130.08, "bonus_reunioes": 750, "bonus_fechamentos": 0, "bonus": 937.5}, {"mes": "2026-12", "label": "dez/2026", "leads": 129, "reunioes": 3, "assinados": 0, "validados": 0, "atividades": 306, "taxa": 2.3, "ticket": 4145.41, "fator": 1.0, "valor_assinado": 0.0, "valor_validado": 0.0, "bonus_reunioes": 0, "bonus_fechamentos": 0, "bonus": 0.0}], "totais": {"leads": 986, "reunioes": 105, "assinados": 12, "validados": 11, "valor_assinado": 108401.5, "valor_validado": 105431.92, "atividades": 2948, "taxa": 10.6}, "serie_diaria": [["2026-06-30", 0, 4, 3, 5.8], ["2026-07-01", 10, 52, 8, 9.2], ["2026-07-02", 11, 100, 5, 9.8], ["2026-07-03", 12, 110, 7, 11.6], ["2026-07-06", 19, 126, 6, 10.0], ["2026-07-07", 26, 100, 10, 28.2], ["2026-07-08", 24, 89, 3, 8.2], ["2026-07-10", 15, 132, 3, 9.7], ["2026-07-13", 23, 97, 5, 19.1], ["2026-07-14", 41, 183, 7, 14.2], ["2026-07-15", 19, 89, 8, 13.2], ["2026-07-16", 30, 111, 6, 10.5], ["2026-07-17", 9, 35, 5, 10.9], ["2026-07-20", 20, 101, 6, 10.2], ["2026-07-21", 22, 101, 5, 14.9], ["2026-07-22", 19, 88, 5, 15.0], ["2026-07-23", 24, 144, 4, 9.5], ["2026-07-24", 41, 210, 13, 25.4], ["2026-07-27", 36, 162, 9, 19.0], ["2026-07-28", 34, 116, 15, 28.1], ["2026-07-29", 27, 116, 18, 20.8], ["2026-07-30", 15, 64, 7, 17.2], ["2026-07-31", 25, 109, 7, 16.9], ["2026-08-03", 17, 100, 10, 17.4], ["2026-08-04", 30, 99, 11, 25.6], ["2026-08-05", 16, 79, 12, 15.7], ["2026-08-06", 3, 6, 4, 8.6], ["2026-08-07", 4, 10, 4, 6.8], ["2026-08-10", 38, 86, 11, 22.2], ["2026-08-11", 26, 133, 8, 15.6], ["2026-08-12", 21, 106, 7, 12.6], ["2026-08-13", 28, 142, 11, 18.3], ["2026-08-14", 40, 140, 17, 22.2], ["2026-08-17", 0, 122, 7, 10.8], ["2026-08-18", 16, 119, 13, 23.1], ["2026-08-19", 24, 155, 10, 22.9], ["2026-08-20", 14, 77, 4, 15.0], ["2026-08-21", 10, 57, 6, 21.6], ["2026-08-24", 15, 155, 13, 23.8], ["2026-08-25", 20, 128, 6, 13.0], ["2026-08-26", 25, 98, 5, 15.1], ["2026-08-27", 29, 93, 5, 14.7], ["2026-08-28", 20, 92, 17, 32.2], ["2026-08-29", 5, 11, 2, 2.9], ["2026-08-31", 29, 112, 10, 16.1], ["2026-09-01", 11, 52, 7, 11.4], ["2026-09-02", 16, 58, 10, 16.1], ["2026-09-03", 28, 100, 16, 19.9], ["2026-09-04", 16, 66, 7, 10.6], ["2026-09-08", 20, 93, 10, 16.2], ["2026-09-09", 26, 85, 6, 18.5], ["2026-09-10", 21, 78, 5, 13.2], ["2026-09-11", 28, 123, 2, 3.5], ["2026-09-14", 29, 145, 15, 28.3], ["2026-09-15", 29, 108, 10, 16.2], ["2026-09-16", 25, 96, 13, 23.2], ["2026-09-17", 30, 136, 7, 12.9], ["2026-09-18", 28, 79, 7, 19.9], ["2026-09-21", 24, 132, 22, 36.9], ["2026-09-22", 23, 100, 6, 6.1], ["2026-09-23", 18, 64, 7, 20.4], ["2026-09-24", 35, 160, 18, 30.1], ["2026-09-25", 23, 88, 10, 18.2], ["2026-09-28", 38, 209, 18, 26.1], ["2026-09-29", 31, 114, 13, 27.2], ["2026-09-30", 7, 41, 1, 4.3], ["2026-10-01", 25, 89, 2, 3.9], ["2026-10-02", 19, 71, 0, 1.1], ["2026-10-05", 22, 97, 15, 28.7], ["2026-10-06", 28, 69, 7, 12.7], ["2026-10-07", 11, 57, 9, 13.2], ["2026-10-08", 25, 96, 3, 5.5], ["2026-10-09", 40, 90, 2, 3.6], ["2026-10-13", 16, 54, 1, 6.0], ["2026-10-14", 24, 89, 12, 17.6], ["2026-10-15", 36, 57, 5, 10.9], ["2026-10-16", 38, 80, 0, 1.5], ["2026-10-19", 20, 54, 11, 28.2], ["2026-10-20", 24, 103, 12, 25.6], ["2026-10-21", 31, 112, 20, 36.9], ["2026-10-22", 22, 141, 15, 32.0], ["2026-10-23", 24, 45, 3, 11.4], ["2026-10-26", 30, 126, 13, 24.7], ["2026-10-27", 20, 97, 12, 17.3], ["2026-10-28", 24, 93, 11, 16.4], ["2026-10-29", 38, 122, 13, 24.0], ["2026-10-30", 26, 76, 5, 5.5], ["2026-11-03", 20, 90, 5, 11.7], ["2026-11-04", 29, 93, 9, 17.6], ["2026-11-05", 40, 112, 4, 13.4], ["2026-11-06", 36, 81, 6, 9.4], ["2026-11-09", 35, 199, 17, 29.4], ["2026-11-10", 42, 176, 13, 19.1], ["2026-11-11", 42, 138, 7, 10.9], ["2026-11-12", 24, 86, 6, 7.2], ["2026-11-13", 19, 54, 1, 3.5], ["2026-11-16", 20, 80, 10, 19.3], ["2026-11-17", 23, 77, 11, 13.7], ["2026-11-18", 20, 104, 6, 14.1], ["2026-11-19", 39, 88, 6, 9.5], ["2026-11-23", 23, 130, 7, 13.8], ["2026-11-24", 33, 126, 11, 21.0], ["2026-11-25", 26, 85, 5, 10.8], ["2026-11-26", 33, 103, 5, 12.1], ["2026-11-27", 27, 75, 11, 19.7], ["2026-11-30", 43, 145, 12, 17.8], ["2026-12-01", 54, 150, 21, 37.3], ["2026-12-02", 10, 16, 2, 3.9], ["2026-12-03", 23, 59, 5, 8.2], ["2026-12-04", 36, 63, 2, 2.9], ["2026-12-07", 9, 24, 1, 1.6], ["2026-12-08", 29, 64, 7, 12.0], ["2026-12-09", 30, 71, 15, 20.9], ["2026-12-10", 21, 56, 5, 7.4], ["2026-12-11", 37, 78, 3, 3.4], ["2026-12-14", 22, 55, 1, 2.4], ["2026-12-15", 30, 113, 5, 7.2]]}]};
+const D = {"titulo": "Camila", "mes_atual": "2026-12", "gerado_em": "16/12/2026 20:40", "padrao": "camila", "ligacoes_ate": "15/12/2026", "data_min": "2025-04-01", "data_max": "2026-12-16", "vistas": [{"id": "camila", "nome": "Camila", "is_geral": false, "serie": [{"mes": "2026-03", "label": "mar/2026", "leads": 2, "reunioes": 0, "assinados": 0, "validados": 0, "atividades": 0, "taxa": 0.0, "ticket": null, "fator": null, "valor_assinado": 0.0, "valor_validado": 0.0, "bonus_reunioes": 0, "bonus_fechamentos": 0, "bonus": 0.0}, {"mes": "2026-04", "label": "abr/2026", "leads": 2, "reunioes": 0, "assinados": 0, "validados": 0, "atividades": 0, "taxa": 0.0, "ticket": null, "fator": null, "valor_assinado": 0.0, "valor_validado": 0.0, "bonus_reunioes": 0, "bonus_fechamentos": 0, "bonus": 0.0}, {"mes": "2026-05", "label": "mai/2026", "leads": 1, "reunioes": 0, "assinados": 0, "validados": 0, "atividades": 0, "taxa": 0.0, "ticket": null, "fator": null, "valor_assinado": 0.0, "valor_validado": 0.0, "bonus_reunioes": 0, "bonus_fechamentos": 0, "bonus": 0.0}, {"mes": "2026-06", "label": "jun/2026", "leads": 0, "reunioes": 0, "assinados": 0, "validados": 0, "atividades": 0, "taxa": null, "ticket": null, "fator": null, "valor_assinado": 0.0, "valor_validado": 0.0, "bonus_reunioes": 0, "bonus_fechamentos": 0, "bonus": 0.0}, {"mes": "2026-07", "label": "jul/2026", "leads": 117, "reunioes": 11, "assinados": 1, "validados": 1, "atividades": 520, "taxa": 9.4, "ticket": 7324.55, "fator": 1.25, "valor_assinado": 5472.01, "valor_validado": 5472.01, "bonus_reunioes": 250, "bonus_fechamentos": 0, "bonus": 312.5}, {"mes": "2026-08", "label": "ago/2026", "leads": 153, "reunioes": 20, "assinados": 2, "validados": 1, "atividades": 448, "taxa": 13.1, "ticket": 5866.46, "fator": 1.25, "valor_assinado": 16833.94, "valor_validado": 13548.59, "bonus_reunioes": 750, "bonus_fechamentos": 0, "bonus": 937.5}, {"mes": "2026-09", "label": "set/2026", "leads": 141, "reunioes": 30, "assinados": 6, "validados": 5, "atividades": 530, "taxa": 21.3, "ticket": 5442.32, "fator": 1.25, "valor_assinado": 59805.54, "valor_validado": 53574.76, "bonus_reunioes": 1500, "bonus_fechamentos": 150, "bonus": 2062.5}, {"mes": "2026-10", "label": "out/2026", "leads": 195, "reunioes": 21, "assinados": 1, "validados": 3, "atividades": 559, "taxa": 10.8, "ticket": 8002.01, "fator": 1.25, "valor_assinado": 16190.35, "valor_validado": 25706.48, "bonus_reunioes": 750, "bonus_fechamentos": 150, "bonus": 1125.0}, {"mes": "2026-11", "label": "nov/2026", "leads": 246, "reunioes": 20, "assinados": 2, "validados": 1, "atividades": 585, "taxa": 8.1, "ticket": 5787.92, "fator": 1.25, "valor_assinado": 10099.66, "valor_validado": 7130.08, "bonus_reunioes": 750, "bonus_fechamentos": 0, "bonus": 937.5}, {"mes": "2026-12", "label": "dez/2026", "leads": 129, "reunioes": 3, "assinados": 0, "validados": 0, "atividades": 306, "taxa": 2.3, "ticket": 4145.41, "fator": 1.0, "valor_assinado": 0.0, "valor_validado": 0.0, "bonus_reunioes": 0, "bonus_fechamentos": 0, "bonus": 0.0}], "totais": {"leads": 986, "reunioes": 105, "assinados": 12, "validados": 11, "valor_assinado": 108401.5, "valor_validado": 105431.92, "atividades": 2948, "taxa": 10.6}, "serie_diaria": [["2026-06-30", 0, 4, 3, 5.8], ["2026-07-01", 10, 52, 8, 9.2], ["2026-07-02", 11, 100, 5, 9.8], ["2026-07-03", 12, 110, 7, 11.6], ["2026-07-06", 19, 126, 6, 10.0], ["2026-07-07", 26, 100, 10, 28.2], ["2026-07-08", 24, 89, 3, 8.2], ["2026-07-10", 15, 132, 3, 9.7], ["2026-07-13", 23, 97, 5, 19.1], ["2026-07-14", 41, 183, 7, 14.2], ["2026-07-15", 19, 89, 8, 13.2], ["2026-07-16", 30, 111, 6, 10.5], ["2026-07-17", 9, 35, 5, 10.9], ["2026-07-20", 20, 101, 6, 10.2], ["2026-07-21", 22, 101, 5, 14.9], ["2026-07-22", 19, 88, 5, 15.0], ["2026-07-23", 24, 144, 4, 9.5], ["2026-07-24", 41, 210, 13, 25.4], ["2026-07-27", 36, 162, 9, 19.0], ["2026-07-28", 34, 116, 15, 28.1], ["2026-07-29", 27, 116, 18, 20.8], ["2026-07-30", 15, 64, 7, 17.2], ["2026-07-31", 25, 109, 7, 16.9], ["2026-08-03", 17, 100, 10, 17.4], ["2026-08-04", 30, 99, 11, 25.6], ["2026-08-05", 16, 79, 12, 15.7], ["2026-08-06", 3, 6, 4, 8.6], ["2026-08-07", 4, 10, 4, 6.8], ["2026-08-10", 38, 86, 11, 22.2], ["2026-08-11", 26, 133, 8, 15.6], ["2026-08-12", 21, 106, 7, 12.6], ["2026-08-13", 28, 142, 11, 18.3], ["2026-08-14", 40, 140, 17, 22.2], ["2026-08-17", 0, 122, 7, 10.8], ["2026-08-18", 16, 119, 13, 23.1], ["2026-08-19", 24, 155, 10, 22.9], ["2026-08-20", 14, 77, 4, 15.0], ["2026-08-21", 10, 57, 6, 21.6], ["2026-08-24", 15, 155, 13, 23.8], ["2026-08-25", 20, 128, 6, 13.0], ["2026-08-26", 25, 98, 5, 15.1], ["2026-08-27", 29, 93, 5, 14.7], ["2026-08-28", 20, 92, 17, 32.2], ["2026-08-29", 5, 11, 2, 2.9], ["2026-08-31", 29, 112, 10, 16.1], ["2026-09-01", 11, 52, 7, 11.4], ["2026-09-02", 16, 58, 10, 16.1], ["2026-09-03", 28, 100, 16, 19.9], ["2026-09-04", 16, 66, 7, 10.6], ["2026-09-08", 20, 93, 10, 16.2], ["2026-09-09", 26, 85, 6, 18.5], ["2026-09-10", 21, 78, 5, 13.2], ["2026-09-11", 28, 123, 2, 3.5], ["2026-09-14", 29, 145, 15, 28.3], ["2026-09-15", 29, 108, 10, 16.2], ["2026-09-16", 25, 96, 13, 23.2], ["2026-09-17", 30, 136, 7, 12.9], ["2026-09-18", 28, 79, 7, 19.9], ["2026-09-21", 24, 132, 22, 36.9], ["2026-09-22", 23, 100, 6, 6.1], ["2026-09-23", 18, 64, 7, 20.4], ["2026-09-24", 35, 160, 18, 30.1], ["2026-09-25", 23, 88, 10, 18.2], ["2026-09-28", 38, 209, 18, 26.1], ["2026-09-29", 31, 114, 13, 27.2], ["2026-09-30", 7, 41, 1, 4.3], ["2026-10-01", 25, 89, 2, 3.9], ["2026-10-02", 19, 71, 0, 1.1], ["2026-10-05", 22, 97, 15, 28.7], ["2026-10-06", 28, 69, 7, 12.7], ["2026-10-07", 11, 57, 9, 13.2], ["2026-10-08", 25, 96, 3, 5.5], ["2026-10-09", 40, 90, 2, 3.6], ["2026-10-13", 16, 54, 1, 6.0], ["2026-10-14", 24, 89, 12, 17.6], ["2026-10-15", 36, 57, 5, 10.9], ["2026-10-16", 38, 80, 0, 1.5], ["2026-10-19", 20, 54, 11, 28.2], ["2026-10-20", 24, 103, 12, 25.6], ["2026-10-21", 31, 112, 20, 36.9], ["2026-10-22", 22, 141, 15, 32.0], ["2026-10-23", 24, 45, 3, 11.4], ["2026-10-26", 30, 126, 13, 24.7], ["2026-10-27", 20, 97, 12, 17.3], ["2026-10-28", 24, 93, 11, 16.4], ["2026-10-29", 38, 122, 13, 24.0], ["2026-10-30", 26, 76, 5, 5.5], ["2026-11-03", 20, 90, 5, 11.7], ["2026-11-04", 29, 93, 9, 17.6], ["2026-11-05", 40, 112, 4, 13.4], ["2026-11-06", 36, 81, 6, 9.4], ["2026-11-09", 35, 199, 17, 29.4], ["2026-11-10", 42, 176, 13, 19.1], ["2026-11-11", 42, 138, 7, 10.9], ["2026-11-12", 24, 86, 6, 7.2], ["2026-11-13", 19, 54, 1, 3.5], ["2026-11-16", 20, 80, 10, 19.3], ["2026-11-17", 23, 77, 11, 13.7], ["2026-11-18", 20, 104, 6, 14.1], ["2026-11-19", 39, 88, 6, 9.5], ["2026-11-23", 23, 130, 7, 13.8], ["2026-11-24", 33, 126, 11, 21.0], ["2026-11-25", 26, 85, 5, 10.8], ["2026-11-26", 33, 103, 5, 12.1], ["2026-11-27", 27, 75, 11, 19.7], ["2026-11-30", 43, 145, 12, 17.8], ["2026-12-01", 54, 150, 21, 37.3], ["2026-12-02", 10, 16, 2, 3.9], ["2026-12-03", 23, 59, 5, 8.2], ["2026-12-04", 36, 63, 2, 2.9], ["2026-12-07", 9, 24, 1, 1.6], ["2026-12-08", 29, 64, 7, 12.0], ["2026-12-09", 30, 71, 15, 20.9], ["2026-12-10", 21, 56, 5, 7.4], ["2026-12-11", 37, 78, 3, 3.4], ["2026-12-14", 22, 55, 1, 2.4], ["2026-12-15", 30, 113, 5, 7.2]], "serie_funil": [["2026-03-10", 1, 0, 0, 0, 0.0, 0, 0.0, 0.0, 0], ["2026-03-12", 1, 0, 0, 0, 0.0, 0, 0.0, 0.0, 0], ["2026-04-22", 2, 0, 0, 0, 0.0, 0, 0.0, 0.0, 0], ["2026-05-09", 1, 0, 0, 0, 0.0, 0, 0.0, 0.0, 0], ["2026-07-01", 10, 0, 0, 0, 0.0, 0, 0.0, 0.0, 10], ["2026-07-02", 0, 0, 0, 0, 0.0, 0, 0.0, 0.0, 12], ["2026-07-03", 0, 1, 0, 0, 5472.01, 1, 0.0, 0.0, 12], ["2026-07-06", 8, 0, 0, 0, 0.0, 0, 0.0, 0.0, 20], ["2026-07-07", 8, 1, 0, 0, 7303.46, 1, 0.0, 0.0, 26], ["2026-07-08", 2, 0, 0, 0, 0.0, 0, 0.0, 0.0, 29], ["2026-07-10", 6, 1, 0, 0, 6479.05, 1, 0.0, 0.0, 16], ["2026-07-12", 2, 0, 0, 0, 0.0, 0, 0.0, 0.0, 0], ["2026-07-13", 9, 1, 0, 0, 7130.08, 1, 0.0, 0.0, 23], ["2026-07-14", 0, 1, 0, 0, 11930.55, 1, 0.0, 0.0, 43], ["2026-07-15", 9, 0, 1, 0, 0.0, 0, 5472.01, 0.0, 19], ["2026-07-16", 1, 0, 0, 0, 0.0, 0, 0.0, 0.0, 30], ["2026-07-17", 1, 0, 0, 0, 0.0, 0, 0.0, 0.0, 9], ["2026-07-20", 10, 0, 0, 0, 0.0, 0, 0.0, 0.0, 21], ["2026-07-21", 7, 1, 0, 0, 3000.0, 1, 0.0, 0.0, 23], ["2026-07-22", 2, 1, 0, 0, 4000.0, 1, 0.0, 0.0, 19], ["2026-07-23", 13, 1, 0, 0, 7000.0, 1, 0.0, 0.0, 26], ["2026-07-24", 1, 0, 0, 0, 0.0, 0, 0.0, 0.0, 42], ["2026-07-27", 14, 0, 0, 0, 0.0, 0, 0.0, 0.0, 36], ["2026-07-28", 6, 1, 0, 0, 7000.0, 1, 0.0, 0.0, 34], ["2026-07-29", 5, 1, 0, 1, 6334.91, 1, 0.0, 5472.01, 28], ["2026-07-30", 3, 0, 0, 0, 0.0, 0, 0.0, 0.0, 15], ["2026-07-31", 0, 1, 0, 0, 14920.0, 1, 0.0, 0.0, 27], ["2026-08-03", 14, 1, 0, 0, 5600.0, 1, 0.0, 0.0, 17], ["2026-08-04", 1, 0, 0, 0, 0.0, 0, 0.0, 0.0, 32], ["2026-08-05", 11, 0, 0, 0, 0.0, 0, 0.0, 0.0, 16], ["2026-08-06", 0, 1, 0, 0, 2318.68, 1, 0.0, 0.0, 4], ["2026-08-07", 0, 0, 0, 0, 0.0, 0, 0.0, 0.0, 4], ["2026-08-10", 34, 0, 0, 0, 0.0, 0, 0.0, 0.0, 38], ["2026-08-11", 0, 0, 0, 0, 0.0, 0, 0.0, 0.0, 26], ["2026-08-12", 0, 0, 0, 0, 0.0, 0, 0.0, 0.0, 21], ["2026-08-13", 1, 0, 0, 0, 0.0, 0, 0.0, 0.0, 28], ["2026-08-14", 0, 0, 0, 0, 0.0, 0, 0.0, 0.0, 40], ["2026-08-17", 3, 0, 0, 0, 0.0, 0, 0.0, 0.0, 0], ["2026-08-18", 8, 1, 0, 0, 2000.0, 1, 0.0, 0.0, 17], ["2026-08-19", 9, 1, 0, 0, 13548.59, 1, 0.0, 0.0, 25], ["2026-08-20", 5, 2, 0, 0, 2000.0, 1, 0.0, 0.0, 15], ["2026-08-21", 7, 2, 0, 0, 12695.29, 2, 0.0, 0.0, 12], ["2026-08-24", 13, 1, 0, 0, 3000.0, 1, 0.0, 0.0, 16], ["2026-08-25", 6, 1, 0, 0, 2348.2, 1, 0.0, 0.0, 22], ["2026-08-26", 7, 3, 1, 0, 14442.05, 3, 13548.59, 0.0, 26], ["2026-08-27", 2, 3, 0, 0, 24176.4, 3, 0.0, 0.0, 33], ["2026-08-28", 17, 3, 0, 0, 15000.0, 3, 0.0, 0.0, 21], ["2026-08-29", 0, 1, 1, 0, 14333.49, 1, 3285.35, 0.0, 5], ["2026-08-31", 15, 0, 0, 1, 0.0, 0, 0.0, 13548.59, 30], ["2026-09-01", 5, 1, 0, 0, 4000.0, 1, 0.0, 0.0, 12], ["2026-09-02", 1, 2, 1, 0, 4759.34, 2, 7439.44, 0.0, 18], ["2026-09-03", 1, 0, 0, 0, 0.0, 0, 9197.02, 0.0, 29], ["2026-09-04", 3, 1, 1, 0, 3000.0, 1, 3953.7, 0.0, 17], ["2026-09-08", 7, 0, 1, 0, 0.0, 0, 3249.18, 0.0, 20], ["2026-09-09", 0, 1, 0, 1, 2800.0, 1, 0.0, 3285.35, 27], ["2026-09-10", 14, 1, 0, 0, 5000.0, 1, 0.0, 0.0, 22], ["2026-09-11", 2, 1, 0, 0, 7080.0, 1, 15531.36, 0.0, 28], ["2026-09-14", 22, 3, 0, 0, 15972.17, 3, 0.0, 0.0, 30], ["2026-09-15", 3, 2, 0, 1, 9000.0, 2, 0.0, 30356.86, 31], ["2026-09-16", 4, 2, 0, 0, 14771.76, 2, 5482.62, 0.0, 26], ["2026-09-17", 11, 1, 1, 0, 3207.33, 1, 5654.99, 0.0, 30], ["2026-09-18", 0, 2, 1, 1, 13000.0, 2, 6266.95, 9436.32, 30], ["2026-09-21", 19, 2, 0, 0, 14300.0, 2, 0.0, 0.0, 25], ["2026-09-22", 5, 1, 0, 1, 5000.0, 1, 0.0, 5654.99, 24], ["2026-09-23", 8, 2, 0, 0, 8070.67, 2, 0.0, 0.0, 18], ["2026-09-24", 5, 1, 0, 0, 3030.28, 1, 0.0, 1810.96, 35], ["2026-09-25", 0, 3, 0, 0, 10639.12, 3, 0.0, 0.0, 25], ["2026-09-28", 24, 0, 1, 0, 0.0, 0, 3030.28, 0.0, 40], ["2026-09-29", 5, 4, 0, 1, 39638.95, 4, 0.0, 3030.28, 35], ["2026-09-30", 2, 0, 0, 0, 0.0, 0, 0.0, 0.0, 8], ["2026-10-01", 4, 1, 1, 0, 22928.94, 1, 7748.28, 0.0, 25], ["2026-10-02", 0, 0, 0, 0, 0.0, 0, 0.0, 0.0, 19], ["2026-10-05", 20, 1, 0, 0, 5585.04, 1, 0.0, 0.0, 22], ["2026-10-06", 0, 0, 0, 0, 0.0, 0, 0.0, 0.0, 28], ["2026-10-07", 9, 2, 0, 0, 11500.0, 2, 0.0, 0.0, 11], ["2026-10-08", 19, 1, 0, 0, 12000.0, 1, 0.0, 0.0, 28], ["2026-10-09", 1, 0, 0, 0, 0.0, 0, 0.0, 0.0, 40], ["2026-10-12", 18, 0, 0, 0, 0.0, 0, 0.0, 0.0, 0], ["2026-10-13", 9, 2, 0, 1, 5529.8, 2, 0.0, 6266.95, 17], ["2026-10-14", 8, 2, 0, 0, 12572.06, 2, 0.0, 0.0, 24], ["2026-10-15", 20, 0, 0, 0, 0.0, 0, 0.0, 0.0, 36], ["2026-10-16", 3, 0, 0, 0, 0.0, 0, 0.0, 0.0, 38], ["2026-10-18", 0, 0, 0, 0, 0.0, 0, 8442.07, 0.0, 0], ["2026-10-19", 11, 2, 0, 0, 12699.0, 2, 0.0, 0.0, 20], ["2026-10-20", 10, 0, 0, 0, 0.0, 0, 0.0, 0.0, 24], ["2026-10-21", 5, 4, 0, 1, 23248.8, 4, 0.0, 3249.18, 35], ["2026-10-22", 11, 0, 0, 1, 0.0, 0, 0.0, 7748.28, 25], ["2026-10-23", 2, 2, 0, 0, 11898.59, 2, 0.0, 0.0, 25], ["2026-10-26", 19, 1, 0, 0, 30000.0, 1, 0.0, 0.0, 32], ["2026-10-27", 10, 1, 0, 0, 1861.47, 1, 0.0, 0.0, 20], ["2026-10-28", 15, 1, 0, 0, 4218.48, 1, 0.0, 0.0, 24], ["2026-10-29", 1, 1, 0, 0, 14000.0, 1, 0.0, 0.0, 40], ["2026-10-30", 0, 0, 0, 0, 0.0, 0, 0.0, 8442.07, 26], ["2026-11-03", 17, 0, 0, 0, 0.0, 0, 0.0, 0.0, 20], ["2026-11-04", 14, 0, 0, 0, 0.0, 0, 0.0, 0.0, 30], ["2026-11-05", 10, 1, 0, 0, 2000.0, 1, 0.0, 0.0, 40], ["2026-11-06", 1, 0, 0, 0, 0.0, 0, 0.0, 0.0, 36], ["2026-11-09", 33, 2, 0, 0, 8810.0, 2, 0.0, 0.0, 35], ["2026-11-10", 9, 1, 0, 0, 4762.0, 1, 0.0, 0.0, 44], ["2026-11-11", 8, 1, 0, 0, 3000.0, 1, 0.0, 0.0, 43], ["2026-11-12", 0, 1, 0, 0, 2969.58, 1, 0.0, 0.0, 25], ["2026-11-13", 0, 0, 0, 0, 0.0, 0, 0.0, 0.0, 19], ["2026-11-16", 19, 2, 0, 0, 16651.28, 2, 0.0, 0.0, 21], ["2026-11-17", 9, 1, 2, 0, 4130.54, 1, 10099.66, 0.0, 23], ["2026-11-18", 18, 1, 0, 0, 10000.0, 1, 0.0, 0.0, 21], ["2026-11-19", 0, 0, 0, 0, 0.0, 0, 0.0, 0.0, 39], ["2026-11-23", 19, 2, 0, 0, 13096.91, 2, 0.0, 0.0, 24], ["2026-11-24", 11, 1, 0, 0, 2800.0, 1, 0.0, 0.0, 35], ["2026-11-25", 7, 2, 0, 0, 27038.08, 2, 0.0, 0.0, 26], ["2026-11-26", 16, 0, 0, 1, 0.0, 0, 0.0, 7130.08, 33], ["2026-11-27", 16, 2, 0, 0, 11000.0, 2, 0.0, 0.0, 27], ["2026-11-30", 39, 3, 0, 0, 9500.0, 3, 0.0, 0.0, 44], ["2026-12-01", 13, 0, 0, 0, 0.0, 0, 0.0, 0.0, 57], ["2026-12-02", 7, 0, 0, 0, 0.0, 0, 0.0, 0.0, 10], ["2026-12-03", 0, 0, 0, 0, 0.0, 0, 0.0, 0.0, 23], ["2026-12-04", 0, 0, 0, 0, 0.0, 0, 0.0, 0.0, 36], ["2026-12-07", 5, 0, 0, 0, 0.0, 0, 0.0, 0.0, 10], ["2026-12-08", 20, 1, 0, 0, 1636.24, 1, 0.0, 0.0, 30], ["2026-12-09", 15, 1, 0, 0, 8000.0, 1, 0.0, 0.0, 30], ["2026-12-10", 8, 0, 0, 0, 0.0, 0, 0.0, 0.0, 21], ["2026-12-11", 1, 1, 0, 0, 2800.0, 1, 0.0, 0.0, 37], ["2026-12-14", 9, 0, 0, 0, 0.0, 0, 0.0, 0.0, 22], ["2026-12-15", 21, 0, 0, 0, 0.0, 0, 0.0, 0.0, 30], ["2026-12-16", 30, 0, 0, 0, 0.0, 0, 0.0, 0.0, 0]]}]};
 const fmtBRL = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
 const fmtBRL2 = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const selSdr = document.getElementById('selSdr');
-const selMes = document.getElementById('selMes');
+const MESES_L = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const pad = n => String(n).padStart(2,'0');
+
+const selsSdr = [...document.querySelectorAll('select.sdr')];
+const selsPer = [...document.querySelectorAll('select.per')];
+const dtBoxes = [document.getElementById('dtBoxTop'), document.getElementById('dtBoxBot')];
+
 let vista = D.vistas.find(v=>v.id===D.padrao);
 let charts = [];
 
-if (D.vistas.length > 1){
-  selSdr.style.display = '';
-  D.vistas.forEach(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.nome;selSdr.appendChild(o);});
-  selSdr.value = D.padrao;
+/* ============================ PERIODO ============================
+   Um unico estado manda em tudo: KPIs, quadro de niveis e secao de
+   ligacoes. Os controles do topo e os da secao de baixo sao espelhos
+   do mesmo estado — mexer em qualquer um muda a pagina inteira.
+   tipo 'm' = mes fechado | 'a' = ano | 'c' = intervalo personalizado  */
+let per = { tipo:'m', id:D.mes_atual, ini:null, fim:null };
+
+const ultimoDia = (y,m) => new Date(y, m, 0).getDate();
+
+function intervalo(){
+  if (per.tipo==='m'){
+    const [y,m] = per.id.split('-').map(Number);
+    return [per.id+'-01', per.id+'-'+pad(ultimoDia(y,m))];
+  }
+  if (per.tipo==='a') return [per.id+'-01-01', per.id+'-12-31'];
+  return [per.ini, per.fim];
+}
+const dataBR = s => s.split('-').reverse().join('/');
+function rotuloPeriodo(){
+  if (per.tipo==='m'){ const [y,m] = per.id.split('-'); return MESES_L[+m-1]+'/'+y; }
+  if (per.tipo==='a') return 'ano de '+per.id;
+  return dataBR(per.ini)+' a '+dataBR(per.fim);
+}
+function diasNoPeriodo(){
+  const [i,f] = intervalo();
+  return Math.round((new Date(f+'T00:00:00') - new Date(i+'T00:00:00'))/86400000) + 1;
 }
 
+/* Soma os baldes diarios do funil dentro do intervalo. Somando um mes
+   inteiro, bate exatamente com a serie mensal vinda do Python. */
+function agregaFunil(){
+  const [i,f] = intervalo();
+  const a = {leads:0,reunioes:0,assinados:0,validados:0,atividades:0,
+             ticket_soma:0,ticket_n:0,valor_assinado:0,valor_validado:0};
+  (vista.serie_funil||[]).forEach(r=>{
+    if (r[0] >= i && r[0] <= f){
+      a.leads+=r[1]; a.reunioes+=r[2]; a.assinados+=r[3]; a.validados+=r[4];
+      a.ticket_soma+=r[5]; a.ticket_n+=r[6];
+      a.valor_assinado+=r[7]; a.valor_validado+=r[8]; a.atividades+=r[9];
+    }});
+  a.taxa   = a.leads ? Math.round(a.reunioes/a.leads*1000)/10 : null;
+  a.ticket = a.ticket_n ? Math.round(a.ticket_soma/a.ticket_n*100)/100 : null;
+  a.fator  = a.ticket===null ? null : (a.ticket<=3500 ? 0.75 : (a.ticket<=4500 ? 1 : 1.25));
+  a.label  = rotuloPeriodo();
+  a.mesFechado = false;
+  return a;
+}
+
+/* Mes fechado continua usando a serie mensal pronta do Python — assim o
+   comportamento de sempre (inclusive o bonus) fica identico ao anterior. */
+function dadosDoPeriodo(){
+  if (per.tipo==='m'){
+    const m = vista.serie.find(x=>x.mes===per.id);
+    if (m) return Object.assign({}, m, {mesFechado:true});
+  }
+  return agregaFunil();
+}
+
+function opcoesPeriodo(sel){
+  const atual = sel.value;
+  sel.innerHTML = '';
+  const gm = document.createElement('optgroup'); gm.label = 'Mês';
+  [...vista.serie].reverse().forEach(m=>{
+    const o=document.createElement('option'); o.value='m:'+m.mes; o.textContent=m.label; gm.appendChild(o);});
+  const anos = [...new Set(vista.serie.map(m=>m.mes.slice(0,4)))].sort().reverse();
+  const ga = document.createElement('optgroup'); ga.label = 'Ano';
+  anos.forEach(y=>{const o=document.createElement('option'); o.value='a:'+y; o.textContent='Ano de '+y; ga.appendChild(o);});
+  const gc = document.createElement('optgroup'); gc.label = 'Intervalo';
+  const oc = document.createElement('option'); oc.value='c'; oc.textContent='Escolher datas…'; gc.appendChild(oc);
+  sel.append(gm, ga, gc);
+  if (atual) sel.value = atual;
+}
+
+function espelhaControles(){
+  const v = per.tipo==='c' ? 'c' : per.tipo+':'+per.id;
+  selsPer.forEach(s=>{ s.value = v; });
+  selsSdr.forEach(s=>{ s.value = vista.id; });
+  const mostra = per.tipo==='c';
+  dtBoxes.forEach(b=>{ b.style.display = mostra ? '' : 'none'; });
+  if (mostra){
+    document.querySelectorAll('input.dt').forEach(inp=>{
+      inp.min = D.data_min; inp.max = D.data_max;
+      inp.value = inp.dataset.role==='ini' ? per.ini : per.fim;
+    });
+  }
+}
+
+/* ============================ TOPO ============================ */
 const nivelR = n => n>=30?3:n>=20?2:n>=10?1:0;
 const nivelV = n => n>=9?3:n>=6?2:n>=3?1:0;
 const TIP_R = 'Nível 1: 10 a 19 reuniões → R$250<br>Nível 2: 20 a 29 reuniões → R$750<br>Nível 3: 30 ou mais → R$1.500';
@@ -138,17 +250,17 @@ const TIP_V = 'Nível 1: 3 a 5 contratos → R$150<br>Nível 2: 6 a 8 contratos 
 const TIP_T = 'Ticket médio até R$3.500 → fator 0,75x<br>R$3.501 a R$4.500 → fator 1,0x<br>Acima de R$4.500 → fator 1,25x<br><br>O fator multiplica o bônus do período.';
 const info = tip => `<span class="info">i<span class="tip">${tip}</span></span>`;
 
-function fillMeses(){
-  const antes = selMes.value;
-  selMes.innerHTML = '';
-  vista.serie.forEach(m=>{const o=document.createElement('option');o.value=m.mes;o.textContent=m.label;selMes.appendChild(o);});
-  const tem = m => vista.serie.some(x=>x.mes===m);
-  selMes.value = tem(antes) ? antes : (tem(D.mes_atual) ? D.mes_atual : vista.serie[vista.serie.length-1].mes);
+if (D.vistas.length > 1){
+  selsSdr.forEach(sel=>{
+    sel.style.display = '';
+    D.vistas.forEach(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.nome;sel.appendChild(o);});
+    sel.value = D.padrao;
+  });
 }
 
 function render(){
-  const m = vista.serie.find(x=>x.mes===selMes.value);
-  const atual = m.mes === D.mes_atual;
+  const m = dadosDoPeriodo();
+  const atual = m.mesFechado && m.mes === D.mes_atual;
   document.getElementById('titulo').innerHTML = D.vistas.length===1
     ? `Olá, <em>${vista.nome}</em>!`
     : (vista.is_geral ? `Visão <em>Geral</em> do time` : `Visão de <em>${vista.nome}</em>`);
@@ -159,37 +271,59 @@ function render(){
     [m.validados,'Contratos validados'],[fmtBRL(m.valor_validado),'Valor contratos validados'],
   ];
   document.getElementById('kpis').innerHTML = kpis.map(([v,l])=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
-  document.getElementById('subTitulo').textContent = `Resultados de ${m.label} · atualizado em ${D.gerado_em}`;
-  document.getElementById('tituloBonus').textContent = (atual?'Bonificação — ':'Níveis — ')+m.label;
+  document.getElementById('subTitulo').textContent =
+    `Resultados de ${m.label} · atualizado em ${D.gerado_em}`;
+  document.getElementById('tituloBonus').textContent = m.mesFechado
+    ? (atual?'Bonificação — ':'Níveis — ')+m.label
+    : 'Resumo do período — '+m.label;
 
   const fatorTxt = m.fator ? m.fator.toLocaleString('pt-BR')+'x' : '—';
   const ticketTxt = m.ticket ? fmtBRL2(m.ticket) : '—';
   const obsTicket = atual ? '' : `<div class="small" style="margin-top:6px;">Este valor pode ter sido alterado em relação ao valor do seu relatório de bonificação oficial recebido por e-mail.</div>`;
   let html = '';
-  if (!vista.is_geral){
-    const pR = Math.min(100, m.reunioes/30*100), pF = Math.min(100, m.validados/9*100);
-    html += `
-    <div class="bcard"><div class="t">Reuniões marcadas: ${m.reunioes}</div>
-      <div class="bar"><div style="width:${pR}%"></div></div>
-      <div class="nivel">Nível ${nivelR(m.reunioes)} alcançado ${info(TIP_R)}</div></div>
-    <div class="bcard"><div class="t">Contratos validados: ${m.validados}</div>
-      <div class="bar"><div style="width:${pF}%"></div></div>
-      <div class="nivel">Nível ${nivelV(m.validados)} alcançado ${info(TIP_V)}</div></div>
-    <div class="bcard"><div class="t">Ticket médio das reuniões</div>
-      <div class="big">${ticketTxt}</div>
-      <div class="nivel">Fator: ${fatorTxt} ${info(TIP_T)}</div>${obsTicket}</div>`;
-    if (atual) html += `
-    <div class="bcard" style="background:var(--dark);color:#fff;"><div class="t" style="color:var(--mint);">Bônus do mês (parcial)</div>
-      <div class="big" style="color:var(--mint);">${fmtBRL2(m.bonus)}</div>
-      <div class="small" style="color:#9dc4b8;">(R$${m.bonus_reunioes} reuniões + R$${m.bonus_fechamentos} contratos validados) × ${fatorTxt}</div></div>`;
+
+  if (m.mesFechado){
+    if (!vista.is_geral){
+      const pR = Math.min(100, m.reunioes/30*100), pF = Math.min(100, m.validados/9*100);
+      html += `
+      <div class="bcard"><div class="t">Reuniões marcadas: ${m.reunioes}</div>
+        <div class="bar"><div style="width:${pR}%"></div></div>
+        <div class="nivel">Nível ${nivelR(m.reunioes)} alcançado ${info(TIP_R)}</div></div>
+      <div class="bcard"><div class="t">Contratos validados: ${m.validados}</div>
+        <div class="bar"><div style="width:${pF}%"></div></div>
+        <div class="nivel">Nível ${nivelV(m.validados)} alcançado ${info(TIP_V)}</div></div>
+      <div class="bcard"><div class="t">Ticket médio das reuniões</div>
+        <div class="big">${ticketTxt}</div>
+        <div class="nivel">Fator: ${fatorTxt} ${info(TIP_T)}</div>${obsTicket}</div>`;
+      if (atual) html += `
+      <div class="bcard" style="background:var(--dark);color:#fff;"><div class="t" style="color:var(--mint);">Bônus do mês (parcial)</div>
+        <div class="big" style="color:var(--mint);">${fmtBRL2(m.bonus)}</div>
+        <div class="small" style="color:#9dc4b8;">(R$${m.bonus_reunioes} reuniões + R$${m.bonus_fechamentos} contratos validados) × ${fatorTxt}</div></div>`;
+    } else {
+      html += `
+      <div class="bcard"><div class="t">Ticket médio das reuniões (time)</div>
+        <div class="big">${ticketTxt}</div>${obsTicket}</div>`;
+      if (atual) html += `
+      <div class="bcard" style="background:var(--dark);color:#fff;"><div class="t" style="color:var(--mint);">Bônus do time no mês (parcial)</div>
+        <div class="big" style="color:var(--mint);">${fmtBRL2(m.bonus)}</div>
+        <div class="small" style="color:#9dc4b8;">Soma dos bônus parciais individuais dos SDRs</div></div>`;
+    }
   } else {
+    /* Periodo que nao e um mes fechado: niveis e bonus nao se aplicam,
+       porque as faixas (10/20/30 e 3/6/9) sao apuradas por mes. */
+    if (!vista.is_geral){
+      html += `
+      <div class="bcard"><div class="t">Reuniões marcadas</div><div class="big">${m.reunioes}</div></div>
+      <div class="bcard"><div class="t">Contratos validados</div><div class="big">${m.validados}</div></div>`;
+    }
     html += `
-    <div class="bcard"><div class="t">Ticket médio das reuniões (time)</div>
-      <div class="big">${ticketTxt}</div>${obsTicket}</div>`;
-    if (atual) html += `
-    <div class="bcard" style="background:var(--dark);color:#fff;"><div class="t" style="color:var(--mint);">Bônus do time no mês (parcial)</div>
-      <div class="big" style="color:var(--mint);">${fmtBRL2(m.bonus)}</div>
-      <div class="small" style="color:#9dc4b8;">Soma dos bônus parciais individuais dos SDRs</div></div>`;
+      <div class="bcard"><div class="t">Ticket médio das reuniões${vista.is_geral?' (time)':''}</div>
+        <div class="big">${ticketTxt}</div>
+        <div class="small" style="margin-top:6px;">Fator correspondente: ${fatorTxt}</div></div>
+      <div class="avisoper"><div class="small">
+        Níveis e bonificação são apurados por <b>mês fechado</b> — as faixas de reuniões (10/20/30)
+        e de contratos validados (3/6/9) valem para o mês, não para um intervalo qualquer.
+        Escolha um mês no seletor para ver a bonificação.</div></div>`;
   }
   document.getElementById('bonus').innerHTML = html;
 
@@ -230,11 +364,7 @@ function renderCharts(){
     scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}}));
 }
 
-selSdr.addEventListener('change', ()=>{ vista = D.vistas.find(v=>v.id===selSdr.value); fillMeses(); render(); renderCharts(); atualizaLig(); });
-selMes.addEventListener('change', render);
-fillMeses(); render(); renderCharts();
-
-/* ================= NOVA SECAO: ligacoes e atividades ================= */
+/* ================= SECAO: ligacoes e atividades ================= */
 const MET = {
   ati:{nome:'Atividades',      cor:'#0D5C47', un:''},
   lig:{nome:'Ligações',        cor:'#00C896', cor2:'#00805F', un:''},
@@ -245,48 +375,44 @@ const PARES = {
   A:{ids:['ati','lig'], titulo:'Atividades e Ligações'},
   B:{ids:['cnv','min'], titulo:'Ligações (+30s) e Tempo em Linha'},
 };
-const MESES_L=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-let gran='mes', par='A', chartLig=null;
+let granLig='dia', granManual=false, par='A', chartLig=null;
 
 const br = (v,d=0) => v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const fmtMin = v => v>=120 ? Math.floor(v/60)+'h'+String(Math.round(v%60)).padStart(2,'0') : br(Math.round(v))+' min';
 const fmtVal = (v,m) => m==='min' ? fmtMin(v) : br(Math.round(v));
 
-function periodos(){
-  const S = vista.serie_diaria||[]; if(!S.length) return [];
-  const set=new Map();
-  if(gran==='mes'){
-    S.forEach(r=>{const k=r[0].slice(0,7);
-      if(!set.has(k)) set.set(k,{id:k,label:MESES_L[+k.slice(5,7)-1]+'/'+k.slice(0,4)});});
-  } else {
-    S.forEach(r=>{const k=r[0].slice(0,4); if(!set.has(k)) set.set(k,{id:k,label:'Ano de '+k});});
-  }
-  return [...set.values()].reverse();
+function granAutomatica(){ return diasNoPeriodo() <= 62 ? 'dia' : 'mes'; }
+function aplicaGran(){
+  [...document.getElementById('ligGran').children]
+    .forEach(b=>b.classList.toggle('on', b.dataset.g===granLig));
 }
 
-function baldes(pid){
+function baldes(){
   /* dias_ati / dias_lig contam os dias COM registro de cada fonte — as ligações
      só existem a partir de mai/2026, então a média por dia não pode dividir
      pelos dias em que só havia atividade. */
-  const S = vista.serie_diaria||[];
-  if(gran==='mes'){
-    return S.filter(r=>r[0].slice(0,7)===pid)
-            .map(r=>({lab:String(+r[0].slice(8,10)),ati:r[1],lig:r[2],cnv:r[3],min:r[4],
+  const [i,f] = intervalo();
+  const S = (vista.serie_diaria||[]).filter(r=>r[0]>=i && r[0]<=f);
+  if (granLig==='dia'){
+    return S.map(r=>({lab:(+r[0].slice(8,10))+'/'+(+r[0].slice(5,7)),
+                      ati:r[1],lig:r[2],cnv:r[3],min:r[4],
                       dias_ati:r[1]>0?1:0, dias_lig:r[2]>0?1:0}));
   }
   const acc={};
-  S.filter(r=>r[0].slice(0,4)===pid).forEach(r=>{
-    const m=+r[0].slice(5,7)-1;
-    acc[m]=acc[m]||{lab:MESES_L[m],ati:0,lig:0,cnv:0,min:0,dias_ati:0,dias_lig:0};
-    acc[m].ati+=r[1];acc[m].lig+=r[2];acc[m].cnv+=r[3];acc[m].min+=r[4];
-    if(r[1]>0) acc[m].dias_ati++; if(r[2]>0) acc[m].dias_lig++;});
-  return Object.keys(acc).sort((a,b)=>a-b).map(k=>acc[k]);
+  S.forEach(r=>{
+    const k=r[0].slice(0,7);
+    acc[k]=acc[k]||{lab:MESES_L[+k.slice(5,7)-1]+'/'+k.slice(2,4),ati:0,lig:0,cnv:0,min:0,dias_ati:0,dias_lig:0};
+    acc[k].ati+=r[1];acc[k].lig+=r[2];acc[k].cnv+=r[3];acc[k].min+=r[4];
+    if(r[1]>0) acc[k].dias_ati++; if(r[2]>0) acc[k].dias_lig++;});
+  return Object.keys(acc).sort().map(k=>acc[k]);
 }
 const soma = (bs,m)=>bs.reduce((a,b)=>a+b[m],0);
 
 function renderLig(){
-  const sel=document.getElementById('ligPeriodo');
-  const bs=baldes(sel.value);
+  const sec = document.getElementById('secLig');
+  if(!(vista.serie_diaria||[]).length){ sec.style.display='none'; return; }
+  sec.style.display='';
+  const bs = baldes();
 
   document.getElementById('ligTiles').innerHTML = ['ati','lig','cnv','min'].map(m=>{
     /* a media por dia divide pelos dias em que AQUELA metrica tem registro:
@@ -313,7 +439,7 @@ function renderLig(){
       plugins:{
         legend:{position:'top',labels:{boxWidth:12,boxHeight:12,color:'#1A2E28',
                 font:{size:13,weight:'bold'},usePointStyle:false,padding:16}},
-        title:{display:true,text:PARES[par].titulo+' por '+(gran==='ano'?'mês':'dia'),
+        title:{display:true,text:PARES[par].titulo+' por '+(granLig==='mes'?'mês':'dia')+' — '+rotuloPeriodo(),
                color:'#083B31',font:{size:14,weight:'bold'},padding:{bottom:12}},
         tooltip:{backgroundColor:'#083B31',padding:10,
           callbacks:{label:c=>' '+c.dataset.label+': '+fmtVal(c.parsed.y,c.dataset.__m)}}},
@@ -333,53 +459,69 @@ function renderLig(){
     '<b>Ligações</b>: discagens agrupadas por chamada, descartando as em formato inválido. &nbsp;·&nbsp; '+
     '<b>Ligações (+30s)</b>: atendidas com 30 segundos ou mais de conversa. &nbsp;·&nbsp; '+
     '<b>Tempo em Linha</b>: minutos efetivamente falados.<br>'+
-    (D.ligacoes_ate?'':'') + 'Cada barra tem sua própria escala — a da esquerda vale para '+MET[PARES[par].ids[0]].nome+
-    ' e a da direita para '+MET[PARES[par].ids[1]].nome+'; compare cada série com ela mesma ao longo dos dias, não a altura de uma com a da outra. '+
+    'Cada barra tem sua própria escala — a da esquerda vale para '+MET[PARES[par].ids[0]].nome+
+    ' e a da direita para '+MET[PARES[par].ids[1]].nome+'; compare cada série com ela mesma ao longo do período, não a altura de uma com a da outra. '+
     'Clique na legenda para tirar uma das barras da análise.' +
     (D.ligacoes_ate ? ' Ligações atualizadas até <b>'+D.ligacoes_ate+'</b>.' : '');
 }
 
-function temLigacoes(){ return (vista.serie_diaria||[]).length>0; }
-
-function fillPeriodos(){
-  const sel=document.getElementById('ligPeriodo'), P=periodos();
-  sel.innerHTML=''; P.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.label;sel.appendChild(o);});
-  if(P.length) sel.value=P[0].id;
-}
-document.getElementById('ligGran').addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b)return;
-  [...e.currentTarget.children].forEach(x=>x.classList.remove('on')); b.classList.add('on');
-  gran=b.dataset.g; fillPeriodos(); renderLig();});
-document.getElementById('ligMetric').addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b)return;
-  [...e.currentTarget.children].forEach(x=>x.classList.remove('on')); b.classList.add('on');
-  par=b.dataset.m; renderLig();});
-document.getElementById('ligPeriodo').addEventListener('change',renderLig);
-function atualizaLig(){
-  const sec=document.getElementById('secLig');
-  if(!temLigacoes()){ sec.style.display='none'; return; }
-  sec.style.display=''; fillPeriodos(); renderLig();
-  sincronizaComMesGeral();   /* nasce no mesmo mês do seletor do topo */
+/* ============================ ORQUESTRACAO ============================ */
+function renderTudo(recriarGraficos){
+  if(!granManual) granLig = granAutomatica();
+  aplicaGran();
+  espelhaControles();
+  render();
+  /* Os graficos dependem do Chart.js vindo de CDN. Se o CDN falhar, os numeros
+     da pagina continuam aparecendo em vez de a renderizacao parar no meio. */
+  try { if (recriarGraficos) renderCharts(); } catch(e){ console.error('graficos:', e); }
+  try { renderLig(); } catch(e){ console.error('ligacoes:', e); }
 }
 
-/* Quando o seletor de mês do topo (visão geral da página) muda, a seção de
-   ligações acompanha. Não é vínculo travado: mexer no seletor da seção não
-   mexe no resto da página, e um mês sem ligações não move nada. */
-function sincronizaComMesGeral(){
-  if(!temLigacoes()) return;
-  const alvo = selMes.value;
-  if(!(vista.serie_diaria||[]).some(r=>r[0].slice(0,7)===alvo)) return;
-  if(gran!=='mes'){
-    gran='mes';
-    [...document.getElementById('ligGran').children]
-      .forEach(b=>b.classList.toggle('on', b.dataset.g==='mes'));
-    fillPeriodos();
+selsPer.forEach(sel => sel.addEventListener('change', ()=>{
+  const v = sel.value;
+  if (v === 'c'){
+    if(!per.ini || !per.fim){ const [i,f] = intervalo(); per.ini = i; per.fim = f; }
+    per.tipo = 'c';
+  } else {
+    const [tipo,id] = v.split(':');
+    per.tipo = tipo; per.id = id;
   }
-  document.getElementById('ligPeriodo').value = alvo;
-  renderLig();
-}
-selMes.addEventListener('change', sincronizaComMesGeral);
-atualizaLig();
+  granManual = false;
+  renderTudo(false);
+}));
+
+document.querySelectorAll('input.dt').forEach(inp => inp.addEventListener('change', ()=>{
+  if(!inp.value) return;
+  if (inp.dataset.role === 'ini') per.ini = inp.value; else per.fim = inp.value;
+  if (per.ini > per.fim){                       /* mantem o intervalo coerente */
+    if (inp.dataset.role === 'ini') per.fim = per.ini; else per.ini = per.fim;
+  }
+  per.tipo = 'c';
+  granManual = false;
+  renderTudo(false);
+}));
+
+selsSdr.forEach(sel => sel.addEventListener('change', ()=>{
+  vista = D.vistas.find(v=>v.id===sel.value);
+  if (per.tipo==='m' && !vista.serie.some(x=>x.mes===per.id))
+    per.id = vista.serie[vista.serie.length-1].mes;
+  selsPer.forEach(opcoesPeriodo);
+  renderTudo(true);
+}));
+
+document.getElementById('ligGran').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  granLig = b.dataset.g; granManual = true;
+  aplicaGran(); renderLig();
+});
+document.getElementById('ligMetric').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  [...e.currentTarget.children].forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  par = b.dataset.m; renderLig();
+});
+
+selsPer.forEach(opcoesPeriodo);
+renderTudo(true);
 
 document.getElementById('rodape').textContent = `Dados: tabela-mestre Odoo + Onboarding · gerado em ${D.gerado_em}`;
 </script>
